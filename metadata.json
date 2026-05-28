@@ -1,0 +1,6 @@
+{
+  "name": "DJ Carlos",
+  "description": "The official website and booking platform for DJ Carlos, bringing high-energy techno, house, and electronics beats to Mexico City and beyond.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

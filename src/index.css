@@ -1,0 +1,99 @@
+@import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=Space+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;700&display=swap');
+@import "tailwindcss";
+
+@theme {
+  --font-sans: "Plus Jakarta Sans", "Inter", sans-serif;
+  --font-display: "Space Grotesk", sans-serif;
+  --font-mono: "JetBrains Mono", monospace;
+  
+  --color-neon-purple: #8B5CF6;
+  --color-neon-pink: #EC4899;
+}
+
+@layer utilities {
+  /* Neon glow and backgrounds styled with custom pure CSS properties */
+  .neon-text-glow {
+    text-shadow: 0 0 10px rgba(139, 92, 246, 0.8),
+                 0 0 20px rgba(139, 92, 246, 0.4),
+                 0 0 40px rgba(236, 72, 153, 0.6),
+                 0 0 80px rgba(236, 72, 153, 0.2);
+  }
+  
+  .neon-text-glow-subtle {
+    text-shadow: 0 0 8px rgba(139, 92, 246, 0.4),
+                 0 0 15px rgba(236, 72, 153, 0.3);
+  }
+
+  .neon-border-glow-purple:hover {
+    box-shadow: 0 0 15px rgba(139, 92, 246, 0.4);
+    border-color: rgba(139, 92, 246, 0.8);
+  }
+
+  .neon-border-glow-pink:hover {
+    box-shadow: 0 0 15px rgba(236, 72, 153, 0.4);
+    border-color: rgba(236, 72, 153, 0.8);
+  }
+}
+
+/* Animations for neon and moving elements */
+@keyframes gradientBg {
+  0% { background-position: 0% 50%; }
+  50% { background-position: 100% 50%; }
+  100% { background-position: 0% 50%; }
+}
+
+@keyframes neonPulse {
+  0%, 100% {
+    text-shadow: 0 0 12px rgba(139, 92, 246, 0.8),
+                 0 0 22px rgba(139, 92, 246, 0.4),
+                 0 0 45px rgba(236, 72, 153, 0.6),
+                 0 0 90px rgba(236, 72, 153, 0.3);
+  }
+  50% {
+    text-shadow: 0 0 18px rgba(139, 92, 246, 1.0),
+                 0 0 35px rgba(139, 92, 246, 0.6),
+                 0 0 60px rgba(236, 72, 153, 0.8),
+                 0 0 120px rgba(236, 72, 153, 0.5);
+  }
+}
+
+@keyframes subtleFloat {
+  0%, 100% { transform: translateY(0px); }
+  50% { transform: translateY(-8px); }
+}
+
+@keyframes marqueeSlow {
+  0% { transform: translateX(0%); }
+  100% { transform: translateX(-50%); }
+}
+
+.animate-gradient-flow {
+  background-size: 200% 200%;
+  animation: gradientBg 12s ease infinite;
+}
+
+.animate-neon-pulse {
+  animation: neonPulse 3s infinite ease-in-out;
+}
+
+.animate-subtle-float {
+  animation: subtleFloat 6s ease-in-out infinite;
+}
+
+.animate-marquee-slow {
+  animation: marqueeSlow 30s linear infinite;
+}
+
+/* Form inputs & visual touch target styling */
+input, textarea, select {
+  outline: none;
+}
+
+/* Custom scrollbars */
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
+  -ms-overflow-style: none;  /* IE and Edge */
+  scrollbar-width: none;  /* Firefox */
+}
