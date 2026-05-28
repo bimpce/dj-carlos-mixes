@@ -19,6 +19,29 @@
                  0 0 80px rgba(236, 72, 153, 0.2);
   }
   
+  .dramatic-neon-glow {
+    color: #ffffff;
+    text-shadow: 
+      0 0 3px #ffffff,
+      0 0 8px rgba(139, 92, 246, 0.95),
+      0 0 16px rgba(139, 92, 246, 0.8),
+      0 0 28px rgba(139, 92, 246, 0.6),
+      0 0 40px rgba(236, 72, 153, 0.9),
+      0 0 65px rgba(236, 72, 153, 0.7),
+      0 0 95px rgba(236, 72, 153, 0.4);
+  }
+
+  .dramatic-neon-glow-hover:hover {
+    text-shadow: 
+      0 0 4px #ffffff,
+      0 0 10px rgba(139, 92, 246, 1.0),
+      0 0 22px rgba(139, 92, 246, 0.9),
+      0 0 38px rgba(139, 92, 246, 0.75),
+      0 0 55px rgba(236, 72, 153, 1.0),
+      0 0 85px rgba(236, 72, 153, 0.85),
+      0 0 125px rgba(236, 72, 153, 0.5);
+  }
+  
   .neon-text-glow-subtle {
     text-shadow: 0 0 8px rgba(139, 92, 246, 0.4),
                  0 0 15px rgba(236, 72, 153, 0.3);
@@ -44,16 +67,24 @@
 
 @keyframes neonPulse {
   0%, 100% {
-    text-shadow: 0 0 12px rgba(139, 92, 246, 0.8),
-                 0 0 22px rgba(139, 92, 246, 0.4),
-                 0 0 45px rgba(236, 72, 153, 0.6),
-                 0 0 90px rgba(236, 72, 153, 0.3);
+    text-shadow: 
+      0 0 4px #ffffff,
+      0 0 12px rgba(139, 92, 246, 0.95),
+      0 0 24px rgba(139, 92, 246, 0.8),
+      0 0 40px rgba(139, 92, 246, 0.6),
+      0 0 55px rgba(236, 72, 153, 0.95),
+      0 0 85px rgba(236, 72, 153, 0.75),
+      0 0 130px rgba(236, 72, 153, 0.45);
   }
   50% {
-    text-shadow: 0 0 18px rgba(139, 92, 246, 1.0),
-                 0 0 35px rgba(139, 92, 246, 0.6),
-                 0 0 60px rgba(236, 72, 153, 0.8),
-                 0 0 120px rgba(236, 72, 153, 0.5);
+    text-shadow: 
+      0 0 6px #ffffff,
+      0 0 18px rgba(139, 92, 246, 1.0),
+      0 0 36px rgba(139, 92, 246, 0.9),
+      0 0 55px rgba(139, 92, 246, 0.75),
+      0 0 75px rgba(236, 72, 153, 1.0),
+      0 0 115px rgba(236, 72, 153, 0.9),
+      0 0 175px rgba(236, 72, 153, 0.55);
   }
 }
 
@@ -69,7 +100,7 @@
 
 .animate-gradient-flow {
   background-size: 200% 200%;
-  animation: gradientBg 12s ease infinite;
+  animation: gradientBg 15s ease infinite;
 }
 
 .animate-neon-pulse {

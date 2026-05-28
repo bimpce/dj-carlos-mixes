@@ -127,7 +127,7 @@ export default function BookingApp() {
             <div className="absolute w-4 h-4 bg-neon-pink rounded-full opacity-70 animate-ping" />
             <Disc className="w-5 h-5 text-neon-purple group-hover:rotate-180 transition-transform duration-1000" />
           </div>
-          <span className="font-display font-black tracking-[0.2em] text-lg bg-gradient-to-r from-neon-purple to-neon-pink text-transparent bg-clip-text group-hover:brightness-125 transition-all">
+          <span className="font-display font-black tracking-[0.2em] text-lg text-white dramatic-neon-glow transition-all duration-300">
             DJ CARLOS
           </span>
         </a>
@@ -147,14 +147,6 @@ export default function BookingApp() {
             className="px-3 py-1.5 rounded-lg transition-all duration-300 text-sm hover:text-white hover:bg-white/5 cursor-pointer"
           >
             Mixes
-          </a>
-          <a 
-            id="nav-link-book"
-            href="booking.html"
-            className="px-3 py-1.5 rounded-lg transition-all duration-300 text-sm text-white font-semibold flex items-center gap-1.5 cursor-pointer"
-          >
-            <span className="w-1.5 h-1.5 rounded-full bg-neon-pink animate-pulse" />
-            Book DJ
           </a>
           
           <a
@@ -202,14 +194,6 @@ export default function BookingApp() {
               className="text-left py-2 border-b border-white/5 text-lg font-medium text-neutral-300 flex items-center justify-between"
             >
               <span>Audio Mixes</span>
-              <ChevronRight className="w-5 h-5 opacity-45" />
-            </a>
-            <a 
-              id="mobile-link-book"
-              href="booking.html"
-              className="text-left py-2 border-b border-white/5 text-lg font-semibold text-neon-pink flex items-center justify-between"
-            >
-              <span>Book DJ Carlos</span>
               <ChevronRight className="w-5 h-5 opacity-45" />
             </a>
             

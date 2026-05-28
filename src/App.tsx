@@ -246,7 +246,7 @@ export default function App() {
             <div className="absolute w-4 h-4 bg-neon-pink rounded-full opacity-70 animate-ping" />
             <Disc className="w-5 h-5 text-neon-purple group-hover:rotate-180 transition-transform duration-1000" />
           </div>
-          <span className="font-display font-black tracking-[0.2em] text-lg bg-gradient-to-r from-neon-purple to-neon-pink text-transparent bg-clip-text group-hover:brightness-125 transition-all">
+          <span className="font-display font-black tracking-[0.2em] text-lg text-white dramatic-neon-glow transition-all duration-300">
             DJ CARLOS
           </span>
         </div>
@@ -276,18 +276,6 @@ export default function App() {
           >
             {activeTab === 'mixes' && <span className="w-1.5 h-1.5 rounded-full bg-neon-purple" />}
             Mixes
-          </button>
-          <button 
-            id="nav-link-book"
-            onClick={() => scrollToSection('booking-portal', 'book')}
-            className={`px-3 py-1.5 rounded-lg transition-all duration-300 text-sm cursor-pointer ${
-              activeTab === 'book' 
-                ? 'text-white font-semibold flex items-center gap-1.5' 
-                : 'hover:text-white hover:bg-white/5'
-            }`}
-          >
-            {activeTab === 'book' && <span className="w-1.5 h-1.5 rounded-full bg-neon-pink" />}
-            Book DJ
           </button>
           
           <button
@@ -339,16 +327,6 @@ export default function App() {
               }`}
             >
               <span>Audio Mixes</span>
-              <ChevronRight className="w-5 h-5 opacity-45" />
-            </button>
-            <button 
-              id="mobile-link-book"
-              onClick={() => scrollToSection('booking-portal', 'book')}
-              className={`text-left py-2 border-b border-white/5 text-lg font-medium flex items-center justify-between ${
-                activeTab === 'book' ? 'text-neon-pink font-bold' : 'text-neutral-300'
-              }`}
-            >
-              <span>Book DJ Carlos</span>
               <ChevronRight className="w-5 h-5 opacity-45" />
             </button>
             

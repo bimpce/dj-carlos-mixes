@@ -94,6 +94,14 @@ const PLAYLIST: PlayableTrack[] = [
   }
 ];
 
+const parseDuration = (durStr: string): number => {
+  const parts = durStr.split(':');
+  if (parts.length === 2) {
+    return parseInt(parts[0], 10) * 60 + parseInt(parts[1], 10);
+  }
+  return 360; // 6 mins default
+};
+
 export default function MixesApp() {
   const [currentTrackIndex, setCurrentTrackIndex] = useState(0);
   const [isPlaying, setIsPlaying] = useState(false);
@@ -116,29 +124,40 @@ export default function MixesApp() {
   const defaultHeights = [15, 25, 45, 65, 30, 80, 50, 40, 60, 95, 80, 35, 70, 45, 20, 55, 65, 40, 25, 15];
   const [eqHeights, setEqHeights] = useState<number[]>(defaultHeights);
 
-  // Sync isPlaying with real native media state
+  // Single dynamic loader of new track
+  useEffect(() => {
+    if (audioRef.current) {
+      audioRef.current.pause();
+      audioRef.current.currentTime = 0;
+      setCurrentTime(0);
+      setDuration(0);
+      
+      try {
+        audioRef.current.load();
+      } catch (err) {
+        console.warn('Native audio load failed:', err);
+      }
+
+      if (isPlaying) {
+        audioRef.current.play().catch(err => {
+          console.warn('Playback deferred until interaction or preview sandbox active:', err);
+        });
+      }
+    }
+  }, [currentTrackIndex]);
+
+  // Handle Play/Pause triggers
   useEffect(() => {
     if (audioRef.current) {
       if (isPlaying) {
-        audioRef.current.play().catch(err => {
-          console.warn('Playback deferred until user interaction:', err);
-          setIsPlaying(false);
+        audioRef.current.play().catch(() => {
+          // Playback might be blocked by autoplay rules. That is completely normal!
         });
       } else {
         audioRef.current.pause();
       }
     }
-  }, [isPlaying, currentTrackIndex]);
-
-  // Handle source changes safely
-  useEffect(() => {
-    if (audioRef.current) {
-      audioRef.current.load();
-      if (isPlaying) {
-        audioRef.current.play().catch(() => setIsPlaying(false));
-      }
-    }
-  }, [currentTrackIndex]);
+  }, [isPlaying]);
 
   // Adjust native volume and mute states
   useEffect(() => {
@@ -146,6 +165,52 @@ export default function MixesApp() {
       audioRef.current.volume = isMuted ? 0 : volume;
     }
   }, [volume, isMuted]);
+
+  // Active progress runner: uses native track time if playing, otherwise runs simulation
+  useEffect(() => {
+    let playTimer: NodeJS.Timeout | null = null;
+    if (isPlaying) {
+      playTimer = setInterval(() => {
+        if (audioRef.current) {
+          const nativeAudio = audioRef.current;
+          const isNativePlaying = !nativeAudio.paused && nativeAudio.currentTime > 0;
+
+          if (isNativePlaying) {
+            // Native is playing successfully, sync state
+            setCurrentTime(nativeAudio.currentTime);
+            if (nativeAudio.duration) {
+              setDuration(nativeAudio.duration);
+            }
+          } else {
+            // Simulated player fallback: advance 0.25 seconds
+            setCurrentTime(prevTime => {
+              const limit = duration > 0 ? duration : parseDuration(activeTrack.durationString);
+              const nextTime = prevTime + 0.25;
+              if (nextTime >= limit) {
+                // Handle end of track safely inside setTime or queue microtask
+                setTimeout(() => {
+                  if (loopEnabled) {
+                    setCurrentTime(0);
+                    if (audioRef.current) {
+                      audioRef.current.currentTime = 0;
+                      audioRef.current.play().catch(() => {});
+                    }
+                  } else {
+                    handleNextTrack();
+                  }
+                }, 0);
+                return 0;
+              }
+              return nextTime;
+            });
+          }
+        }
+      }, 250);
+    }
+    return () => {
+      if (playTimer) clearInterval(playTimer);
+    };
+  }, [isPlaying, duration, currentTrackIndex, loopEnabled]);
 
   // Simulate active graphic equalizer wave updates when music plays
   useEffect(() => {
@@ -162,7 +227,7 @@ export default function MixesApp() {
     };
   }, [isPlaying]);
 
-  // Update track time as audio progresses
+  // Update track time as audio progresses (native callbacks)
   const handleTimeUpdate = () => {
     if (audioRef.current) {
       setCurrentTime(audioRef.current.currentTime);
@@ -181,7 +246,7 @@ export default function MixesApp() {
     if (loopEnabled) {
       if (audioRef.current) {
         audioRef.current.currentTime = 0;
-        audioRef.current.play();
+        audioRef.current.play().catch(() => {});
       }
     } else {
       handleNextTrack();
@@ -217,7 +282,11 @@ export default function MixesApp() {
     const value = parseFloat(e.target.value);
     setCurrentTime(value);
     if (audioRef.current) {
-      audioRef.current.currentTime = value;
+      try {
+        audioRef.current.currentTime = value;
+      } catch (err) {
+        console.warn('Seek failed on native audio:', err);
+      }
     }
   };
 
@@ -262,7 +331,7 @@ export default function MixesApp() {
             <div className="absolute w-4 h-4 bg-neon-pink rounded-full opacity-70 animate-ping" />
             <Disc className="w-5 h-5 text-neon-purple group-hover:rotate-180 transition-transform duration-1000" />
           </div>
-          <span className="font-display font-black tracking-[0.2em] text-lg bg-gradient-to-r from-neon-purple to-neon-pink text-transparent bg-clip-text group-hover:brightness-125 transition-all">
+          <span className="font-display font-black tracking-[0.2em] text-lg text-white dramatic-neon-glow transition-all duration-300">
             DJ CARLOS
           </span>
         </a>
@@ -283,13 +352,6 @@ export default function MixesApp() {
           >
             <span className="w-1.5 h-1.5 rounded-full bg-neon-purple" />
             Mixes
-          </a>
-          <a 
-            id="nav-link-book"
-            href="index.html#booking-portal"
-            className="px-3 py-1.5 rounded-lg transition-all duration-300 text-sm hover:text-white hover:bg-white/5 cursor-pointer"
-          >
-            Book DJ
           </a>
           
           <a
@@ -337,14 +399,6 @@ export default function MixesApp() {
               className="text-left py-2 border-b border-white/5 text-lg font-semibold text-neon-purple flex items-center justify-between"
             >
               <span>Audio Mixes</span>
-              <ChevronRight className="w-5 h-5 opacity-45" />
-            </a>
-            <a 
-              id="mobile-link-book"
-              href="index.html#booking-portal"
-              className="text-left py-2 border-b border-white/5 text-lg font-medium text-neutral-300 flex items-center justify-between"
-            >
-              <span>Book DJ Carlos</span>
               <ChevronRight className="w-5 h-5 opacity-45" />
             </a>
             
@@ -460,15 +514,15 @@ export default function MixesApp() {
               <div className="mb-4 flex justify-between items-baseline font-mono text-xs">
                 <div>
                   <span className="text-neutral-500 mr-1 text-[10px]">TIME ELAPSED:</span>
-                  <span id="timing-elapsed" className="text-white font-bold tracking-widest text-sm">
+                  <span id="timing-elapsed" className="text-white font-bold tracking-widest text-sm text-[13px]">
                     {formatTime(currentTime)}
                   </span>
                 </div>
 
                 <div className="text-right">
                   <span className="text-neutral-500 mr-1 text-[10px]">TOTAL LENGTH:</span>
-                  <span id="timing-total" className="text-neutral-400 font-bold tracking-widest">
-                    {formatTime(duration) !== '0:00' ? formatTime(duration) : activeTrack.durationString}
+                  <span id="timing-total" className="text-neutral-400 font-bold tracking-widest text-[13px]">
+                    {formatTime(duration > 0 ? duration : parseDuration(activeTrack.durationString))}
                   </span>
                 </div>
               </div>
@@ -477,7 +531,8 @@ export default function MixesApp() {
               <div className="h-10 flex items-end justify-between gap-[2px] mb-3 select-none py-1">
                 {eqHeights.map((h, i) => {
                   // highlight bars that are behind current playhead position
-                  const percentageFilled = duration > 0 ? (currentTime / duration) * 100 : 0;
+                  const activeDuration = duration > 0 ? duration : parseDuration(activeTrack.durationString);
+                  const percentageFilled = activeDuration > 0 ? (currentTime / activeDuration) * 100 : 0;
                   const ratioDone = (i / eqHeights.length) * 100;
                   const isFilled = ratioDone < percentageFilled;
 
@@ -504,7 +559,7 @@ export default function MixesApp() {
                   id="seek-progress-input"
                   type="range"
                   min="0"
-                  max={duration || 100}
+                  max={duration > 0 ? duration : parseDuration(activeTrack.durationString)}
                   value={currentTime}
                   onChange={handleScrubChange}
                   className="w-full accent-neon-pink bg-neutral-800 rounded-lg appearance-none h-1.5 cursor-pointer focus:outline-none"
@@ -514,14 +569,16 @@ export default function MixesApp() {
                 {/* Visual hovering playhead status marker on scrubber */}
                 <div 
                   className="absolute pointer-events-none h-2.5 w-2.5 rounded-full bg-white border border-neon-pink shadow-md opacity-0 group-hover/bar:opacity-100 transition-opacity -translate-x-1"
-                  style={{ left: `${duration > 0 ? (currentTime / duration) * 100 : 0}%` }}
+                  style={{ 
+                    left: `${Math.min(100, Math.max(0, ((currentTime / (duration > 0 ? duration : parseDuration(activeTrack.durationString))) * 100)))}%` 
+                  }}
                 />
               </div>
 
               <div className="mt-2 flex justify-between text-[9px] font-mono text-neutral-500">
                 <span>0:00</span>
                 <span>DRAG RANGE DOT TO SCRUB TRACK</span>
-                <span>{formatTime(duration) !== '0:00' ? formatTime(duration) : activeTrack.durationString}</span>
+                <span>{formatTime(duration > 0 ? duration : parseDuration(activeTrack.durationString))}</span>
               </div>
             </div>
 
